@@ -3,58 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inspection Result | PROMETHEUS-X LITE</title>
+    <title>Inspection Report — PROMETHEUS-X LITE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="navbar">
-        <div class="container">
-            <div class="brand">
-                <span class="brand-badge">PX-LITE</span>
-                <div>
-                    <h1>PROMETHEUS-X LITE</h1>
-                    <p class="subtitle">Mini Steel Defect Inspection System</p>
-                </div>
-            </div>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="wordmark">
+                <span class="wordmark-main">PROMETHEUS&mdash;X</span>
+                <span class="wordmark-sub">LITE</span>
+            </a>
+            <nav class="header-nav">
+                <a href="{{ url_for('index') }}">New Specimen</a>
+            </nav>
+            <a href="{{ url_for('index') }}" class="pill-link">&larr; Inspect Another</a>
         </div>
     </header>
 
-    <main class="container main-content">
-        <section class="card result-banner {{ 'status-alert' if detected else 'status-ok' }}">
-            <div class="status-info">
-                <span class="status-pill">{{ 'ANOMALY FLAGGED' if detected else 'SURFACE CLEAR' }}</span>
-                <h2>{{ message }}</h2>
-                <p>
-                    File: <strong>{{ original_filename }}</strong> &middot;
-                    Highlighted candidate regions: <strong>{{ region_count }}</strong>
+    <main class="container">
+        <section class="report-header {{ 'report-flagged' if detected else 'report-clear' }}">
+            <div class="report-meta">
+                <span class="status-badge">
+                    {{ 'POTENTIAL ANOMALY DETECTED' if detected else 'SURFACE CLEAR' }}
+                </span>
+                <h1 class="report-title">{{ message }}</h1>
+                <p class="report-sub">
+                    Specimen <strong>{{ original_filename }}</strong> &middot;
+                    <strong>{{ region_count }}</strong> candidate region{{ '' if region_count == 1 else 's' }} highlighted
                 </p>
             </div>
-            <a href="{{ url_for('index') }}" class="btn-secondary">Inspect Another Image</a>
+            <a href="{{ url_for('index') }}" class="btn-editorial">Inspect Another Image</a>
         </section>
 
-        <section class="comparison-grid">
-            <div class="card image-card">
-                <h3>Original Steel Image</h3>
-                <div class="image-frame">
+        <section class="gallery-grid">
+            <figure class="gallery-frame">
+                <div class="gallery-caption">
+                    <span>01 / ORIGINAL SPECIMEN</span>
+                    <span>Uploaded Source</span>
+                </div>
+                <div class="image-mat">
                     <img src="{{ original_image }}" alt="Original uploaded steel surface">
                 </div>
-            </div>
+            </figure>
 
-            <div class="card image-card">
-                <h3>Processed Inspection Image</h3>
-                <div class="image-frame">
+            <figure class="gallery-frame">
+                <div class="gallery-caption">
+                    <span>02 / PROCESSED ANALYSIS</span>
+                    <span>OpenCV Contour Overlay</span>
+                </div>
+                <div class="image-mat">
                     <img src="{{ result_image }}" alt="Processed steel surface with highlighted regions">
                 </div>
-            </div>
+            </figure>
         </section>
 
-        <section class="card info-card">
-            <p class="disclaimer">
-                <strong>Prototype Limitation:</strong> Basic OpenCV thresholding may highlight normal
-                lighting or texture variations as anomalies. Results are for demonstration only and
-                should not be used for industrial quality-control decisions.
+        <footer class="site-footer">
+            <p class="eyebrow">PROTOTYPE NOTE</p>
+            <p class="footer-note">
+                Basic OpenCV thresholding may highlight normal lighting or texture variations
+                as anomalies. Results are for demonstration only and should not be used for
+                industrial quality-control decisions.
             </p>
-        </section>
+        </footer>
     </main>
 </body>
 </html>

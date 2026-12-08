@@ -3,64 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PROMETHEUS-X LITE | Mini Steel Defect Inspection</title>
+    <title>PROMETHEUS-X LITE — Steel Surface Inspection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="navbar">
-        <div class="container">
-            <div class="brand">
-                <span class="brand-badge">PX-LITE</span>
-                <div>
-                    <h1>PROMETHEUS-X LITE</h1>
-                    <p class="subtitle">Mini Steel Defect Inspection System</p>
-                </div>
-            </div>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="wordmark">
+                <span class="wordmark-main">PROMETHEUS&mdash;X</span>
+                <span class="wordmark-sub">LITE</span>
+            </a>
+            <nav class="header-nav">
+                <a href="#inspect-studio">Inspection</a>
+                <a href="#methodology">Process</a>
+                <a href="#scope-note">Scope</a>
+            </nav>
+            <a href="#inspect-studio" class="pill-link">Upload Surface</a>
         </div>
     </header>
 
-    <main class="container main-content">
-        <section class="card upload-card">
-            <h2>Upload Steel Surface Image</h2>
-            <p class="description">
-                Select an image of a steel surface to scan for visually unusual regions
-                using basic OpenCV image processing.
+    <main class="container">
+        <section class="hero">
+            <p class="eyebrow">00 / SURFACE DIAGNOSTICS</p>
+            <h1 class="hero-title">
+                Quiet precision for <em>steel surface</em> inspection.
+            </h1>
+            <p class="hero-subtitle">
+                A minimalist computer-vision prototype that examines uploaded steel imagery,
+                isolates local tonal deviations with OpenCV, and frames candidate anomalies
+                with editorial clarity.
             </p>
+        </section>
 
-            {% with messages = get_flashed_messages() %}
-                {% if messages %}
-                    <div class="alert alert-error">
-                        {% for message in messages %}
-                            <p>{{ message }}</p>
-                        {% endfor %}
+        <section id="inspect-studio" class="studio-section">
+            <div class="studio-grid">
+                <div class="studio-intro">
+                    <p class="eyebrow">01 / IMAGE UPLOAD</p>
+                    <h2>Submit a steel specimen</h2>
+                    <p class="muted-copy">
+                        Select a photograph of a brushed or rolled steel surface.
+                        Supported formats include PNG, JPG, JPEG, BMP, and WEBP up to 10&nbsp;MB.
+                    </p>
+                    <div class="spec-list">
+                        <div class="spec-row">
+                            <span>Engine</span>
+                            <span>OpenCV Local Subtraction</span>
+                        </div>
+                        <div class="spec-row">
+                            <span>Output</span>
+                            <span>Annotated Surface &amp; Region Count</span>
+                        </div>
+                        <div class="spec-row">
+                            <span>Mode</span>
+                            <span>Prototype Demonstration</span>
+                        </div>
                     </div>
-                {% endif %}
-            {% endwith %}
+                </div>
 
-            <form action="{{ url_for('inspect') }}" method="POST" enctype="multipart/form-data" class="upload-form">
-                <label for="steel_image" class="dropzone" id="dropzone">
-                    <span class="dropzone-icon">&#128269;</span>
-                    <span class="dropzone-title" id="file-label">Choose a steel image (PNG, JPG, BMP, WEBP)</span>
-                    <span class="dropzone-hint">Max file size: 10 MB</span>
-                    <input type="file" name="steel_image" id="steel_image" accept=".png,.jpg,.jpeg,.bmp,.webp" required>
-                </label>
+                <div class="studio-panel">
+                    {% with messages = get_flashed_messages() %}
+                        {% if messages %}
+                            <div class="alert-banner">
+                                {% for message in messages %}
+                                    <p>{{ message }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
 
-                <button type="submit" class="btn-primary">Run Inspection</button>
-            </form>
+                    <form action="{{ url_for('inspect') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+                        <label for="steel_image" class="dropzone" id="dropzone">
+                            <span class="dropzone-tag">SPECIMEN FILE</span>
+                            <span class="dropzone-title" id="file-label">Select steel surface image</span>
+                            <span class="dropzone-hint">Click to browse local files &middot; PNG, JPG, BMP, WEBP</span>
+                            <input type="file" name="steel_image" id="steel_image" accept=".png,.jpg,.jpeg,.bmp,.webp" required>
+                        </label>
+
+                        <div class="form-actions">
+                            <span class="form-note">Local analysis &mdash; no external upload</span>
+                            <button type="submit" class="btn-editorial">Run Inspection &rarr;</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </section>
 
-        <section class="card info-card">
-            <h3>How It Works</h3>
-            <ol class="workflow-list">
-                <li><strong>Upload:</strong> Provide a steel surface photograph.</li>
-                <li><strong>Analyze:</strong> OpenCV smooths fine grain and compares local brightness against the surrounding surface.</li>
-                <li><strong>Highlight:</strong> Candidate unusual regions are outlined and an inspection summary is displayed.</li>
-            </ol>
-            <p class="disclaimer">
-                Note: This prototype uses basic computer vision for demonstration and learning,
-                not a trained industrial defect-detection model.
+        <section id="methodology" class="editorial-steps">
+            <div class="section-head">
+                <p class="eyebrow">02 / METHODOLOGY</p>
+                <h2>Three-stage inspection workflow</h2>
+            </div>
+
+            <div class="steps-grid">
+                <article class="step-item">
+                    <span class="step-num">01</span>
+                    <h3>Surface Capture</h3>
+                    <p>Upload an image of a steel plate or sheet through the Flask web interface.</p>
+                </article>
+                <article class="step-item">
+                    <span class="step-num">02</span>
+                    <h3>Tonal Comparison</h3>
+                    <p>OpenCV smooths fine brushed grain and compares each pixel against its local neighborhood.</p>
+                </article>
+                <article class="step-item">
+                    <span class="step-num">03</span>
+                    <h3>Anomaly Framing</h3>
+                    <p>Significant contours are outlined and summarized as clear or flagged for review.</p>
+                </article>
+            </div>
+        </section>
+
+        <footer id="scope-note" class="site-footer">
+            <p class="eyebrow">03 / LIMITATIONS</p>
+            <p class="footer-note">
+                PROMETHEUS-X LITE uses classical OpenCV image processing rather than a trained
+                machine-learning model. Normal lighting gradients or surface textures may appear
+                as candidate anomalies. Intended for educational demonstration only.
             </p>
-        </section>
+        </footer>
     </main>
 
     <script>
@@ -68,7 +131,7 @@
         const fileLabel = document.getElementById("file-label");
         fileInput.addEventListener("change", () => {
             if (fileInput.files.length > 0) {
-                fileLabel.textContent = "Selected: " + fileInput.files[0].name;
+                fileLabel.textContent = fileInput.files[0].name;
             }
         });
     </script>
