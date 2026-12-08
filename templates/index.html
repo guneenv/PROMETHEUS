@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROMETHEUS-X LITE | Mini Steel Defect Inspection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container">
+            <div class="brand">
+                <span class="brand-badge">PX-LITE</span>
+                <div>
+                    <h1>PROMETHEUS-X LITE</h1>
+                    <p class="subtitle">Mini Steel Defect Inspection System</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <section class="card upload-card">
+            <h2>Upload Steel Surface Image</h2>
+            <p class="description">
+                Select an image of a steel surface to scan for visually unusual regions
+                using basic OpenCV image processing.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert alert-error">
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('inspect') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+                <label for="steel_image" class="dropzone" id="dropzone">
+                    <span class="dropzone-icon">&#128269;</span>
+                    <span class="dropzone-title" id="file-label">Choose a steel image (PNG, JPG, BMP, WEBP)</span>
+                    <span class="dropzone-hint">Max file size: 10 MB</span>
+                    <input type="file" name="steel_image" id="steel_image" accept=".png,.jpg,.jpeg,.bmp,.webp" required>
+                </label>
+
+                <button type="submit" class="btn-primary">Run Inspection</button>
+            </form>
+        </section>
+
+        <section class="card info-card">
+            <h3>How It Works</h3>
+            <ol class="workflow-list">
+                <li><strong>Upload:</strong> Provide a steel surface photograph.</li>
+                <li><strong>Analyze:</strong> OpenCV smooths fine grain and compares local brightness against the surrounding surface.</li>
+                <li><strong>Highlight:</strong> Candidate unusual regions are outlined and an inspection summary is displayed.</li>
+            </ol>
+            <p class="disclaimer">
+                Note: This prototype uses basic computer vision for demonstration and learning,
+                not a trained industrial defect-detection model.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        const fileInput = document.getElementById("steel_image");
+        const fileLabel = document.getElementById("file-label");
+        fileInput.addEventListener("change", () => {
+            if (fileInput.files.length > 0) {
+                fileLabel.textContent = "Selected: " + fileInput.files[0].name;
+            }
+        });
+    </script>
+</body>
+</html>
