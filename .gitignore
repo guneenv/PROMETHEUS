@@ -3,5 +3,7 @@ __pycache__/
 *.pyc
 static/uploads/*
 static/results/*
+static/reports/*
 !static/uploads/.gitkeep
 !static/results/.gitkeep
+!static/reports/.gitkeep

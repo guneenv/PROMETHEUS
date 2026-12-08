@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <header class="site-header">
+    <header class="site-header no-print">
         <div class="container header-inner">
             <a href="{{ url_for('index') }}" class="wordmark">
                 <span class="wordmark-main">PROMETHEUS&mdash;X</span>
@@ -18,6 +18,7 @@
             </a>
             <nav class="header-nav">
                 <a href="{{ url_for('index') }}">New Specimen</a>
+                <a href="{{ url_for('generate_report', report_id=report_id) }}" target="_blank">Printable Report</a>
             </nav>
             <a href="{{ url_for('index') }}" class="pill-link">&larr; Inspect Another</a>
         </div>
@@ -31,11 +32,38 @@
                 </span>
                 <h1 class="report-title">{{ message }}</h1>
                 <p class="report-sub">
+                    Report <strong>#{{ report_code }}</strong> &middot;
                     Specimen <strong>{{ original_filename }}</strong> &middot;
-                    <strong>{{ region_count }}</strong> candidate region{{ '' if region_count == 1 else 's' }} highlighted
+                    {{ inspected_at }}
                 </p>
             </div>
-            <a href="{{ url_for('index') }}" class="btn-editorial">Inspect Another Image</a>
+            <div class="report-actions no-print">
+                <a href="{{ url_for('generate_report', report_id=report_id, download=1) }}" class="btn-editorial">
+                    Download Report (.html)
+                </a>
+                <button type="button" class="pill-link btn-print" onclick="window.print()">
+                    Print / Save PDF
+                </button>
+            </div>
+        </section>
+
+        <section class="metrics-strip">
+            <div class="metric-card">
+                <span class="eyebrow">CANDIDATE REGIONS</span>
+                <strong class="metric-value">{{ region_count }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="eyebrow">PRIMARY DEFECT TYPE</span>
+                <strong class="metric-value metric-text">{{ primary_defect }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="eyebrow">AFFECTED SURFACE</span>
+                <strong class="metric-value">{{ affected_pct }}%</strong>
+            </div>
+            <div class="metric-card">
+                <span class="eyebrow">RESOLUTION</span>
+                <strong class="metric-value metric-text">{{ image_dimensions }}</strong>
+            </div>
         </section>
 
         <section class="gallery-grid">
@@ -52,7 +80,7 @@
             <figure class="gallery-frame">
                 <div class="gallery-caption">
                     <span>02 / PROCESSED ANALYSIS</span>
-                    <span>OpenCV Contour Overlay</span>
+                    <span>OpenCV Contour &amp; Type Overlay</span>
                 </div>
                 <div class="image-mat">
                     <img src="{{ result_image }}" alt="Processed steel surface with highlighted regions">
@@ -60,12 +88,58 @@
             </figure>
         </section>
 
+        <section class="breakdown-section">
+            <div class="section-head">
+                <p class="eyebrow">03 / DEFECT CLASSIFICATION BREAKDOWN</p>
+                <h2>Detected anomaly characteristics</h2>
+            </div>
+
+            {% if regions %}
+                <div class="type-pills">
+                    {% for defect_name, count in type_counts.items() %}
+                        <span class="type-pill">{{ defect_name }}: <strong>{{ count }}</strong></span>
+                    {% endfor %}
+                </div>
+
+                <div class="table-wrap">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Region</th>
+                                <th>Suspected Type</th>
+                                <th>Position (x, y)</th>
+                                <th>Bounding Box</th>
+                                <th>Area (px&sup2;)</th>
+                                <th>Surface Share</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for region in regions %}
+                                <tr>
+                                    <td>#{{ region.id }}</td>
+                                    <td><strong>{{ region.defect_type }}</strong></td>
+                                    <td>({{ region.x }}, {{ region.y }})</td>
+                                    <td>{{ region.w }} &times; {{ region.h }} px</td>
+                                    <td>{{ region.area }}</td>
+                                    <td>{{ region.area_pct }}%</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-breakdown">
+                    <p>No candidate anomalies exceeded the minimum area threshold on this specimen.</p>
+                </div>
+            {% endif %}
+        </section>
+
         <footer class="site-footer">
             <p class="eyebrow">PROTOTYPE NOTE</p>
             <p class="footer-note">
-                Basic OpenCV thresholding may highlight normal lighting or texture variations
-                as anomalies. Results are for demonstration only and should not be used for
-                industrial quality-control decisions.
+                Defect labels (Linear Scratch, Pit / Inclusion, Surface Patch / Stain, Surface Irregularity)
+                are estimated using OpenCV contour geometry and local contrast heuristics, not a trained
+                machine-learning model. Intended for learning and demonstration only.
             </p>
         </footer>
     </main>
